@@ -294,3 +294,31 @@ formPedido.addEventListener("submit", function (evento) {
 
   modalPedido.classList.remove("abierto");
 });
+// 6. Ventana "Cómo comprar"
+const modalComo = document.getElementById("modal-como-comprar");
+
+function cerrarComo() {
+  modalComo.classList.remove("abierto");
+}
+
+document.getElementById("boton-como-comprar").addEventListener("click", function () {
+  panelCarrito.classList.remove("abierto");   // si el carrito estaba abierto, lo cierra
+  modalComo.classList.add("abierto");
+});
+
+document.getElementById("cerrar-como-comprar").addEventListener("click", cerrarComo);
+
+// también se cierra tocando afuera de la ventana o con la tecla Esc
+modalComo.addEventListener("click", function (evento) {
+  if (evento.target === modalComo) cerrarComo();
+});
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape") cerrarComo();
+});
+// Cerrar el carrito con la cruz (o con la tecla Esc)
+document.getElementById("cerrar-carrito").addEventListener("click", function () {
+  panelCarrito.classList.remove("abierto");
+});
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape") panelCarrito.classList.remove("abierto");
+});
