@@ -526,9 +526,6 @@ header h1 {
   transform: translateX(3px);
 }
 
-/* ---------- Celular (siempre al final) ---------- */
-
-/* ---------- Celular (siempre al final) ---------- */
 /* ---------- Barra superior fija ---------- */
 
 .barra-superior {
@@ -611,6 +608,7 @@ header h1 {
   right: 16px;
   margin-top: 8px;
 }
+
 /* ---------- Ventana "Cómo comprar" ---------- */
 
 .modal-como {
@@ -713,6 +711,65 @@ header h1 {
   background: #658480;
 }
 
+/* ---------- Carrito: título con botón para cerrar ---------- */
+.carrito-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.carrito-titulo h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #382b1d;
+}
+
+#cerrar-carrito {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e9ddc5;
+  color: #493b30;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#cerrar-carrito:hover {
+  background: #d9c9aa;
+}
+
+/* ---------- Aviso de descuento en el carrito ---------- */
+#aviso-descuento {
+  margin: 10px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+#aviso-descuento:empty {
+  display: none;
+}
+
+.descuento-aplicado {
+  padding: 8px 10px;
+  background: #dcebdd;
+  color: #2f5d3a;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.descuento-falta {
+  padding: 8px 10px;
+  background: #f5e8c5;
+  color: #493b30;
+  border-radius: 6px;
+}
+
+/* ===================== CELULAR (siempre al final) ===================== */
+
 @media (max-width: 800px) {
   .contenido {
     grid-template-columns: 1fr;
@@ -748,6 +805,7 @@ header h1 {
     font-size: 13px;
   }
 }
+
 /* ---------- Celular: categorías en fila deslizable ---------- */
 @media (max-width: 800px) {
   .categorias {
@@ -770,6 +828,7 @@ header h1 {
     display: none;         /* saca la flechita › */
   }
 }
+
 /* ---------- Celular: carrito en el medio de la pantalla ---------- */
 @media (max-width: 800px) {
   #carrito,
@@ -788,33 +847,133 @@ header h1 {
     z-index: 25 !important;
   }
 }
-/* ---------- Carrito: título con botón para cerrar ---------- */
-.carrito-titulo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+/* ---------- Ventana "Contacto" ---------- */
+.modal-contacto {
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fffbef;
 }
 
-.carrito-titulo h3 {
-  margin: 0;
-  font-size: 18px;
+.modal-contacto h2 {
+  margin-bottom: 4px;
   color: #382b1d;
 }
 
-#cerrar-carrito {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
+.contacto-intro {
+  margin: 0 0 16px;
+  color: #3f382b;
+}
+
+.contacto-opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid #efe3bf;
+  border-radius: 10px;
+  background: white;
+  color: #382b1d;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.contacto-opcion:hover {
+  background: #f5e8c5;
+  border-color: #d9bf83;
+}
+
+.contacto-icono {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  background: #e9ddc5;
-  color: #493b30;
-  font-size: 22px;
-  line-height: 1;
+  background: #779692;
+}
+
+.contacto-icono svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contacto-texto strong {
+  display: block;
+  font-size: 16px;
+}
+
+.contacto-texto small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6b5c47;
+}
+
+#cerrar-contacto {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #779692;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
 }
 
-#cerrar-carrito:hover {
-  background: #d9c9aa;
+#cerrar-contacto:hover {
+  background: #658480;
+}
+
+@media (max-width: 800px) {
+  .modal-contacto {
+    width: calc(100vw - 24px);
+    max-height: 85dvh;
+    box-sizing: border-box;
+  }
+}
+
+
+/* ---------- Celular: ventana "Cómo comprar" centrada y ajustada ---------- */
+@media (max-width: 800px) {
+  #modal-como-comprar {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+  }
+
+  #modal-como-comprar .modal-como {
+    width: 100% !important;
+    max-width: 420px !important;
+    max-height: 85vh !important;
+    max-height: 85dvh !important;   /* se ajusta a la pantalla real del celular */
+    padding: 18px 16px !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  .pasos-compra li {
+    padding-left: 46px;
+  }
+
+  .pasos-compra li::before {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .pasos-compra li:not(:last-child)::after {
+    left: 15px;
+    top: 38px;
+  }
 }
