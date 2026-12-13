@@ -7,9 +7,57 @@
     <link rel="stylesheet" href="estilos.css">
 </head>
 <link rel="icon" type="image/png" href="img/ttttt.png" >
+<!-- ===== Ventana "Cómo comprar" ===== -->
+<div id="modal-como-comprar" class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-como">
+  <div class="modal-contenido modal-como">
+    <h2 id="titulo-como">¿Cómo comprar?</h2>
+    <p class="como-intro">Es muy fácil y lleva un minuto. Seguí estos pasos:</p>
+
+    <ol class="pasos-compra">
+      <li>
+        <h3 class="paso-titulo">Elegí tus productos</h3>
+        <p class="paso-texto">Buscá lo que necesitás en el buscador o filtrá por categoría en el menú. Con los botones − y + elegís la cantidad y tocás <strong>Agregar</strong>.</p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> el botón cambia a "Agregado ✓" y el número del carrito sube.</p>
+      </li>
+      <li>
+        <h3 class="paso-titulo">Revisá tu carrito</h3>
+        <p class="paso-texto">Tocá el botón <strong>Carrito</strong>, arriba a la derecha. Si te equivocaste, con la × sacás una unidad o con <strong>Vaciar carrito</strong> empezás de nuevo.</p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> se abre una lista con tus productos, las cantidades y el total a pagar.</p>
+      </li>
+      <li>
+        <h3 class="paso-titulo">Tocá "Finalizar compra"</h3>
+        <p class="paso-texto">Cuando esté todo bien, apretá <strong>Finalizar compra</strong> al final del carrito.</p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> se abre una ventanita para que completes tus datos.</p>
+      </li>
+      <li>
+        <h3 class="paso-titulo">Completá tus datos</h3>
+        <p class="paso-texto">Escribí tu nombre completo y elegí cómo vas a pagar: <strong>efectivo</strong> o <strong>transferencia</strong>. Después tocá el botón para enviar el pedido.</p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> todavía no se envió nada. Esto solo prepara tu pedido.</p>
+      </li>
+      <li>
+        <h3 class="paso-titulo">Se abre WhatsApp</h3>
+        <p class="paso-texto">Vas a ver el chat con el vendedor y tu pedido ya escrito en la barra de mensaje, con los productos, el total y tus datos. <strong>Solo tenés que apretar enviar.</strong></p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> tu pedido recién se manda cuando apretás enviar en WhatsApp. Si no lo enviás, el vendedor no lo recibe.</p>
+      </li>
+      <li>
+        <h3 class="paso-titulo">Esperá la respuesta</h3>
+        <p class="paso-texto">El vendedor va a ver tu mensaje, preparar el pedido y responderte por el mismo chat.</p>
+        <p class="paso-pasa"><strong>Qué pasa:</strong> en ese chat se arregla todo lo que falte, como el pago y la entrega.</p>
+      </li>
+    </ol>
+
+    <button type="button" id="cerrar-como-comprar">¡Entendido!</button>
+  </div>
+</div>
+
 <body>
     <aside id="carrito">
     <h2>Carrito</h2>
+    
+    <div class="carrito-titulo">
+  <h3>Tu carrito</h3>
+  <button type="button" id="cerrar-carrito" aria-label="Cerrar carrito">×</button>
+</div>
 
     <div class="carrito-encabezado">
         <span>Producto</span>
@@ -40,7 +88,7 @@
     <input type="search" id="buscador" placeholder="Buscar productos...">
 
     <div class="enlaces-barra">
-        <button type="button" id="boton-como-comprar" class="boton-barra" onclick="abrirComoComprar()">¿Cómo comprar?</button>
+        <button type="button" class="boton-barra" id="boton-como-comprar">Cómo comprar</button>
         <button type="button" id="boton-contacto" class="boton-barra">Contacto</button>
     </div>
     
