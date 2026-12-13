@@ -611,7 +611,107 @@ header h1 {
   right: 16px;
   margin-top: 8px;
 }
+/* ---------- Ventana "Cómo comprar" ---------- */
 
+.modal-como {
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fffbef;
+}
+
+.modal-como h2 {
+  margin-bottom: 4px;
+  color: #382b1d;
+}
+
+.como-intro {
+  margin: 0 0 18px;
+  color: #3f382b;
+}
+
+.pasos-compra {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: paso;
+}
+
+.pasos-compra li {
+  position: relative;
+  counter-increment: paso;
+  padding: 0 0 20px 52px;
+}
+
+/* círculo con el número */
+.pasos-compra li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #779692;
+  color: white;
+  font-weight: bold;
+}
+
+/* línea que une un paso con el siguiente */
+.pasos-compra li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 42px;
+  bottom: 6px;
+  width: 2px;
+  background: #d9c9aa;
+}
+
+.paso-titulo {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #382b1d;
+}
+
+.paso-texto {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3f382b;
+}
+
+/* el "Qué pasa:" al final de cada paso */
+.paso-pasa {
+  margin: 0;
+  padding: 8px 10px;
+  background: #e9ddc5;
+  border-left: 4px solid #779692;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #3a2e22;
+}
+
+#cerrar-como-comprar {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #779692;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#cerrar-como-comprar:hover {
+  background: #658480;
+}
 
 @media (max-width: 800px) {
   .contenido {
@@ -646,5 +746,27 @@ header h1 {
   .boton-barra {
     padding: 8px 10px;
     font-size: 13px;
+  }
+}
+/* ---------- Celular: categorías en fila deslizable ---------- */
+@media (max-width: 800px) {
+  .categorias {
+    position: static;      /* ya no queda fijo encima de los productos */
+    max-height: none;
+    display: flex;         /* categorías en una fila */
+    overflow-x: auto;      /* se desliza con el dedo hacia los costados */
+    overflow-y: hidden;
+  }
+
+  .categorias a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 12px 16px;
+    border-bottom: none;
+    border-right: 1px solid #c1cfbf;
+  }
+
+  .categorias a::after {
+    display: none;         /* saca la flechita › */
   }
 }
