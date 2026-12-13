@@ -770,3 +770,20 @@ header h1 {
     display: none;         /* saca la flechita › */
   }
 }
+/* ---------- Celular: carrito como panel abajo ---------- */
+@media (max-width: 800px) {
+  #carrito,
+  .barra-superior #carrito {
+    position: fixed;
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+    max-height: 75vh;
+    margin: 0;
+    box-sizing: border-box;
+    z-index: 25;
+  }
+}
