@@ -788,3 +788,33 @@ header h1 {
     z-index: 25 !important;
   }
 }
+/* ---------- Carrito: título con botón para cerrar ---------- */
+.carrito-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.carrito-titulo h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #382b1d;
+}
+
+#cerrar-carrito {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e9ddc5;
+  color: #493b30;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#cerrar-carrito:hover {
+  background: #d9c9aa;
+}
