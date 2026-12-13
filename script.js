@@ -46,6 +46,46 @@ contenedor.addEventListener("click", function (evento) {
 // 2. Carrito
 const items = {};
 
+// ---- Descuento por cantidad ----
+const UNIDADES_PARA_DESCUENTO = 5;  // el descuento se aplica con MÁS de 5 unidades
+const PORCENTAJE_DESCUENTO = 10;
+
+function calcularTotales() {
+  let unidades = 0;
+  let subtotal = 0;
+  for (const nombre in items) {
+    unidades += items[nombre].cantidad;
+    subtotal += items[nombre].precio * items[nombre].cantidad;
+  }
+  const descuento =
+    unidades > UNIDADES_PARA_DESCUENTO
+      ? Math.round(subtotal * PORCENTAJE_DESCUENTO / 100)
+      : 0;
+  return { unidades: unidades, subtotal: subtotal, descuento: descuento, total: subtotal - descuento };
+}
+
+// Cartelito del carrito que avisa del descuento (se crea solo, arriba del total)
+const avisoDescuento = document.createElement("p");
+avisoDescuento.id = "aviso-descuento";
+const filaTotal = document.getElementById("total").closest(".carrito-total") || document.getElementById("total").parentElement;
+filaTotal.insertAdjacentElement("beforebegin", avisoDescuento);
+
+function mostrarAvisoDescuento(t) {
+  if (t.descuento > 0) {
+    avisoDescuento.textContent = "🎉 " + PORCENTAJE_DESCUENTO + "% de descuento: -$" + t.descuento.toLocaleString("es-AR");
+    avisoDescuento.className = "descuento-aplicado";
+  } else if (t.unidades > 0) {
+    const faltan = UNIDADES_PARA_DESCUENTO + 1 - t.unidades;
+    avisoDescuento.textContent =
+      "Sumá " + faltan + (faltan === 1 ? " producto más" : " productos más") +
+      " y tenés " + PORCENTAJE_DESCUENTO + "% de descuento";
+    avisoDescuento.className = "descuento-falta";
+  } else {
+    avisoDescuento.textContent = "";
+    avisoDescuento.className = "";
+  }
+}
+
 const TIEMPO_AGREGADO = 3000; // milisegundos que el botón queda bloqueado
 
 const botonesAgregar = document.querySelectorAll("button.boton");
@@ -171,10 +211,13 @@ function mostrarCarrito() {
     lista.appendChild(li);
   }
 
-  document.getElementById("total").textContent = total.toLocaleString("es-AR");
-  document.getElementById("contador").textContent = unidades;
+    const t = calcularTotales();
+  document.getElementById("total").textContent = t.total.toLocaleString("es-AR");
+  document.getElementById("contador").textContent = t.unidades;
+  mostrarAvisoDescuento(t);
   document.getElementById("carrito-vacio").style.display = unidades === 0 ? "block" : "none";
 }
+
 
 // 3. Abrir y cerrar el carrito
 const botonCarrito = document.getElementById("boton-carrito");
@@ -285,7 +328,12 @@ formPedido.addEventListener("submit", function (evento) {
     mensaje += "- " + producto + " x" + item.cantidad + ": $" + subtotal.toLocaleString("es-AR") + "\n";
   }
 
-  mensaje += "\nTotal: $" + total.toLocaleString("es-AR");
+    const t = calcularTotales();
+  if (t.descuento > 0) {
+    mensaje += "\nSubtotal: $" + t.subtotal.toLocaleString("es-AR");
+    mensaje += "\nDescuento " + PORCENTAJE_DESCUENTO + "% (más de " + UNIDADES_PARA_DESCUENTO + " productos): -$" + t.descuento.toLocaleString("es-AR");
+  }
+  mensaje += "\nTotal: $" + t.total.toLocaleString("es-AR");
   mensaje += "\n\nNombre: " + nombreCliente;
   mensaje += "\nMedio de pago: " + medioPago;
 
@@ -321,4 +369,26 @@ document.getElementById("cerrar-carrito").addEventListener("click", function () 
 });
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape") panelCarrito.classList.remove("abierto");
+});
+
+// 7. Ventana "Contacto"
+const modalContacto = document.getElementById("modal-contacto");
+
+function cerrarContacto() {
+  modalContacto.classList.remove("abierto");
+}
+
+document.getElementById("boton-contacto").addEventListener("click", function () {
+  panelCarrito.classList.remove("abierto");   // si el carrito estaba abierto, lo cierra
+  modalContacto.classList.add("abierto");
+});
+
+document.getElementById("cerrar-contacto").addEventListener("click", cerrarContacto);
+
+// también se cierra tocando afuera de la ventana o con la tecla Esc
+modalContacto.addEventListener("click", function (evento) {
+  if (evento.target === modalContacto) cerrarContacto();
+});
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape") cerrarContacto();
 });
