@@ -1,3 +1,9 @@
+// Productos que HOY no hay. Agregá el nombre o borralo cuando repongas.
+const sinStock = [
+  "jugo de arándanos 1,5L",
+  "pasta de maní clásica 100g"
+];
+
 const catalogo = [
   { nombre: "mermelada rincón de vida frutilla", precio: 6600, categoria: "untables", imagen: "img/mermelada rincon de vida frutilla.jpeg" },
   { nombre: "mermelada rincón de vida naranja", precio: 6600, categoria: "untables", imagen: "img/mermelada rincon de vida naranja.jpeg" },
