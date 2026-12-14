@@ -8,10 +8,16 @@ function nombreCategoria(clave) {
 }
 
 catalogo.forEach(function (p) {
+  // ¿Está en la lista "sinStock" de productos.js? (no importan mayúsculas ni acentos)
+  const agotado =
+    typeof sinStock !== "undefined" &&
+    sinStock.map(normalizar).includes(normalizar(p.nombre));
+
   contenedor.innerHTML += `
-    <article data-nombre="${p.nombre}" data-precio="${p.precio}" data-categoria="${p.categoria}">
+    <article class="${agotado ? "sin-stock" : ""}" data-nombre="${p.nombre}" data-precio="${p.precio}" data-categoria="${[].concat(p.categoria).join(',')}">
+      ${agotado ? '<span class="cartel-sin-stock">Sin stock</span>' : ""}
       <img src="${p.imagen}" alt="${p.nombre}">
-      <p class="categoria-producto">${nombreCategoria(p.categoria)}</p>
+      <p class="categoria-producto">${[].concat(p.categoria).map(nombreCategoria).join(", ")}</p>
       <h2>${p.nombre}</h2>
       <p class="precio">$ ${p.precio.toLocaleString("es-AR", { minimumFractionDigits: 2 })}</p>
 
@@ -21,13 +27,13 @@ catalogo.forEach(function (p) {
         <button type="button" class="mas" aria-label="Sumar una unidad">+</button>
       </div>
 
-      <button class="boton">
+      <button class="boton" ${agotado ? "disabled" : ""}>
         <svg class="icono-boton" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="9" cy="21" r="1"></circle>
           <circle cx="20" cy="21" r="1"></circle>
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
         </svg>
-        <span class="boton-texto">Agregar</span>
+        <span class="boton-texto">${agotado ? "Sin stock" : "Agregar"}</span>
       </button>
     </article>`;
 });
@@ -211,7 +217,7 @@ function mostrarCarrito() {
     lista.appendChild(li);
   }
 
-    const t = calcularTotales();
+  const t = calcularTotales();
   document.getElementById("total").textContent = t.total.toLocaleString("es-AR");
   document.getElementById("contador").textContent = t.unidades;
   mostrarAvisoDescuento(t);
@@ -255,7 +261,7 @@ function aplicarFiltros() {
   tarjetas.forEach(function (tarjeta) {
     const coincideCategoria =
       categoriaActual === "todos" ||
-      normalizar(tarjeta.dataset.categoria) === categoriaActual;
+      tarjeta.dataset.categoria.split(",").map(normalizar).includes(categoriaActual);
     const coincideTexto = normalizar(tarjeta.dataset.nombre).includes(texto);
 
     if (coincideCategoria && coincideTexto) {
@@ -328,7 +334,7 @@ formPedido.addEventListener("submit", function (evento) {
     mensaje += "- " + producto + " x" + item.cantidad + ": $" + subtotal.toLocaleString("es-AR") + "\n";
   }
 
-    const t = calcularTotales();
+  const t = calcularTotales();
   if (t.descuento > 0) {
     mensaje += "\nSubtotal: $" + t.subtotal.toLocaleString("es-AR");
     mensaje += "\nDescuento " + PORCENTAJE_DESCUENTO + "% (más de " + UNIDADES_PARA_DESCUENTO + " productos): -$" + t.descuento.toLocaleString("es-AR");
@@ -369,9 +375,7 @@ document.getElementById("cerrar-carrito").addEventListener("click", function () 
 });
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape") panelCarrito.classList.remove("abierto");
-});
-
-// 7. Ventana "Contacto"
+});// 7. Ventana "Contacto"
 const modalContacto = document.getElementById("modal-contacto");
 
 function cerrarContacto() {
