@@ -253,6 +253,48 @@ mensajeVacio.style.display = "none";
 mensajeVacio.style.gridColumn = "1 / -1";
 contenedor.appendChild(mensajeVacio);
 
+// Ordenar por categoría y poner un título antes de cada grupo (se ve solo en "Todos")
+// El orden de los grupos es el mismo del menú de la izquierda.
+const gruposCategoria = {};   // clave normalizada -> lista de tarjetas
+const titulosCategoria = {};  // clave normalizada -> elemento del título
+
+(function agruparPorCategoria() {
+  const tarjetas = Array.from(contenedor.querySelectorAll("article"));
+  const clavesOriginales = {};
+
+  tarjetas.forEach(function (tarjeta) {
+    // si un producto tuviera varias categorías, se agrupa por la primera
+    const original = tarjeta.dataset.categoria.split(",")[0];
+    const clave = normalizar(original);
+    clavesOriginales[clave] = original;
+    (gruposCategoria[clave] = gruposCategoria[clave] || []).push(tarjeta);
+  });
+
+  const ordenMenu = Array.from(enlacesCategoria)
+    .map(function (enlace) { return normalizar(enlace.dataset.categoria); })
+    .filter(function (clave) { return clave !== "todos" && gruposCategoria[clave]; });
+
+  // las categorías que no estén en el menú van al final
+  const sobrantes = Object.keys(gruposCategoria).filter(function (clave) {
+    return !ordenMenu.includes(clave);
+  });
+
+  ordenMenu.concat(sobrantes).forEach(function (clave) {
+    const titulo = document.createElement("h3");
+    titulo.className = "titulo-categoria";
+    titulo.dataset.nombre = nombreCategoria(clavesOriginales[clave]);
+    titulosCategoria[clave] = titulo;
+
+    // se mueven los nodos que ya existen (así los botones "Agregar" siguen funcionando)
+    contenedor.insertBefore(titulo, mensajeVacio);
+    gruposCategoria[clave].forEach(function (tarjeta) {
+      contenedor.insertBefore(tarjeta, mensajeVacio);
+    });
+  });
+
+  aplicarFiltros();
+})();
+
 function aplicarFiltros() {
   const texto = normalizar(buscador.value);
   const tarjetas = document.querySelectorAll("#productos article");
@@ -270,6 +312,16 @@ function aplicarFiltros() {
     } else {
       tarjeta.style.display = "none";
     }
+  });
+
+  // Títulos de categoría: solo en "Todos", y solo si queda algún producto en ese grupo
+  Object.keys(gruposCategoria).forEach(function (clave) {
+    const visibles = gruposCategoria[clave].filter(function (tarjeta) {
+      return tarjeta.style.display !== "none";
+    }).length;
+    const titulo = titulosCategoria[clave];
+    titulo.textContent = titulo.dataset.nombre + " (" + visibles + ")";
+    titulo.style.display = categoriaActual === "todos" && visibles > 0 ? "" : "none";
   });
 
   mensajeVacio.style.display = coincidencias === 0 ? "block" : "none";
