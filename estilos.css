@@ -1013,3 +1013,14 @@ article.sin-stock .boton:disabled {
     top: 38px;
   }
 }
+
+.titulo-categoria {
+  grid-column: 1 / -1;
+  margin: 24px 0 4px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.85);   /* blanco casi opaco: subí el 0.85 para más blanco, bajalo para más transparencia */
+  color: var(--tarjeta-texto);
+  border-radius: 10px;
+  border-bottom: 2px solid #d9c9aa;
+  font-size: 1.2rem;
+}
