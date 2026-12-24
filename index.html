@@ -62,6 +62,14 @@
     </aside>
 </header>
 
+<!-- ===== Banner de la parte superior (se completa solo desde banners.js) ===== -->
+<div id="banner" class="banner" role="region" aria-roledescription="carrusel" aria-label="Novedades">
+    <div id="banner-pista" class="banner-pista"></div>
+    <button type="button" id="banner-anterior" class="banner-flecha banner-anterior" aria-label="Banner anterior">‹</button>
+    <button type="button" id="banner-siguiente" class="banner-flecha banner-siguiente" aria-label="Banner siguiente">›</button>
+    <div id="banner-puntos" class="banner-puntos"></div>
+</div>
+
     <div class="contenido">
         <nav class="categorias">
             <a href="#" data-categoria="todos" class="activa">Todos</a>
@@ -196,7 +204,36 @@
   </div>
 </div>
 
+<!-- ===== Ventana de detalle del producto ===== -->
+<div id="modal-producto" class="modal" role="dialog" aria-modal="true" aria-labelledby="detalle-nombre">
+  <div class="modal-contenido modal-producto">
+    <button type="button" id="cerrar-detalle" aria-label="Cerrar">×</button>
+
+    <img id="detalle-imagen" class="detalle-imagen" alt="">
+
+    <div class="detalle-info">
+      <p id="detalle-categoria" class="categoria-producto"></p>
+      <h2 id="detalle-nombre"></h2>
+      <p id="detalle-sin-stock" class="detalle-sin-stock oculto">Sin stock por el momento</p>
+      <p id="detalle-precio" class="precio"></p>
+
+      <div id="detalle-caracteristicas" class="detalle-bloque">
+        <h3>Características</h3>
+        <ul></ul>
+      </div>
+
+      <div id="detalle-beneficios" class="detalle-bloque">
+        <h3>Beneficios</h3>
+        <ul></ul>
+      </div>
+
+      <p id="detalle-vacio" class="detalle-vacio oculto">Pronto vamos a sumar más información de este producto.</p>
+    </div>
+  </div>
+</div>
+
     <script src="productos.js"></script>
+    <script src="banners.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

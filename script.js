@@ -20,6 +20,7 @@ catalogo.forEach(function (p) {
       <p class="categoria-producto">${[].concat(p.categoria).map(nombreCategoria).join(", ")}</p>
       <h2>${p.nombre}</h2>
       <p class="precio">$ ${p.precio.toLocaleString("es-AR", { minimumFractionDigits: 2 })}</p>
+      <button type="button" class="ver-detalles">Ver detalles</button>
 
       <div class="selector-cantidad">
         <button type="button" class="menos" aria-label="Quitar una unidad">−</button>
@@ -53,8 +54,8 @@ contenedor.addEventListener("click", function (evento) {
 const items = {};
 
 // ---- Descuento por cantidad ----
-const UNIDADES_PARA_DESCUENTO = 5;  // el descuento se aplica con MÁS de 5 unidades
-const PORCENTAJE_DESCUENTO = 10;
+const UNIDADES_PARA_DESCUENTO = 10; // el descuento se aplica con 10 unidades o más
+const PORCENTAJE_DESCUENTO = 5;
 
 function calcularTotales() {
   let unidades = 0;
@@ -64,7 +65,7 @@ function calcularTotales() {
     subtotal += items[nombre].precio * items[nombre].cantidad;
   }
   const descuento =
-    unidades > UNIDADES_PARA_DESCUENTO
+    unidades >= UNIDADES_PARA_DESCUENTO
       ? Math.round(subtotal * PORCENTAJE_DESCUENTO / 100)
       : 0;
   return { unidades: unidades, subtotal: subtotal, descuento: descuento, total: subtotal - descuento };
@@ -81,7 +82,7 @@ function mostrarAvisoDescuento(t) {
     avisoDescuento.textContent = "🎉 " + PORCENTAJE_DESCUENTO + "% de descuento: -$" + t.descuento.toLocaleString("es-AR");
     avisoDescuento.className = "descuento-aplicado";
   } else if (t.unidades > 0) {
-    const faltan = UNIDADES_PARA_DESCUENTO + 1 - t.unidades;
+    const faltan = UNIDADES_PARA_DESCUENTO - t.unidades;
     avisoDescuento.textContent =
       "Sumá " + faltan + (faltan === 1 ? " producto más" : " productos más") +
       " y tenés " + PORCENTAJE_DESCUENTO + "% de descuento";
@@ -111,7 +112,11 @@ botonesAgregar.forEach(function (boton) {
     if (items[nombre]) {
       items[nombre].cantidad += cantidad;
     } else {
-      items[nombre] = { precio: precio, cantidad: cantidad };
+      items[nombre] = {
+        precio: precio,
+        cantidad: cantidad,
+        imagen: articulo.querySelector("img").getAttribute("src")
+      };
     }
 
     mostrarCarrito();
@@ -188,7 +193,16 @@ function mostrarCarrito() {
 
     const spanNombre = document.createElement("span");
     spanNombre.className = "item-nombre";
-    spanNombre.textContent = nombre;
+
+    const miniatura = document.createElement("img");
+    miniatura.className = "item-miniatura";
+    miniatura.src = item.imagen;
+    miniatura.alt = "";
+
+    const textoNombre = document.createElement("span");
+    textoNombre.textContent = nombre;
+
+    spanNombre.append(miniatura, textoNombre);
 
     const spanCantidad = document.createElement("span");
     spanCantidad.className = "item-cantidad";
@@ -389,7 +403,7 @@ formPedido.addEventListener("submit", function (evento) {
   const t = calcularTotales();
   if (t.descuento > 0) {
     mensaje += "\nSubtotal: $" + t.subtotal.toLocaleString("es-AR");
-    mensaje += "\nDescuento " + PORCENTAJE_DESCUENTO + "% (más de " + UNIDADES_PARA_DESCUENTO + " productos): -$" + t.descuento.toLocaleString("es-AR");
+    mensaje += "\nDescuento " + PORCENTAJE_DESCUENTO + "% (" + UNIDADES_PARA_DESCUENTO + " o más productos): -$" + t.descuento.toLocaleString("es-AR");
   }
   mensaje += "\nTotal: $" + t.total.toLocaleString("es-AR");
   mensaje += "\n\nNombre: " + nombreCliente;
@@ -448,3 +462,299 @@ modalContacto.addEventListener("click", function (evento) {
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape") cerrarContacto();
 });
+
+// 8. Ventana de detalle del producto (foto grande, características y beneficios)
+const modalProducto = document.getElementById("modal-producto");
+const detalleImagen = document.getElementById("detalle-imagen");
+const detalleCategoria = document.getElementById("detalle-categoria");
+const detalleNombre = document.getElementById("detalle-nombre");
+const detalleSinStock = document.getElementById("detalle-sin-stock");
+const detallePrecio = document.getElementById("detalle-precio");
+const detalleCaracteristicas = document.getElementById("detalle-caracteristicas");
+const detalleBeneficios = document.getElementById("detalle-beneficios");
+const detalleVacio = document.getElementById("detalle-vacio");
+
+// Llena una lista (<ul>) y muestra u oculta su bloque según tenga datos o no
+function llenarSeccion(bloque, datos) {
+  const lista = bloque.querySelector("ul");
+  lista.innerHTML = "";
+
+  const textos = [].concat(datos || []);   // acepta una lista o un solo texto
+  textos.forEach(function (texto) {
+    const li = document.createElement("li");
+    li.textContent = texto;
+    lista.appendChild(li);
+  });
+
+  bloque.classList.toggle("oculto", textos.length === 0);
+  return textos.length > 0;
+}
+
+function abrirDetalle(articulo) {
+  const producto = catalogo.find(function (p) {
+    return p.nombre === articulo.dataset.nombre;
+  });
+  if (!producto) return;
+
+  detalleImagen.src = producto.imagen;
+  detalleImagen.alt = producto.nombre;
+  detalleCategoria.textContent = [].concat(producto.categoria).map(nombreCategoria).join(", ");
+  detalleNombre.textContent = producto.nombre;
+  detallePrecio.textContent = "$ " + producto.precio.toLocaleString("es-AR", { minimumFractionDigits: 2 });
+  detalleSinStock.classList.toggle("oculto", !articulo.classList.contains("sin-stock"));
+
+  const hayCaracteristicas = llenarSeccion(detalleCaracteristicas, producto.caracteristicas);
+  const hayBeneficios = llenarSeccion(detalleBeneficios, producto.beneficios);
+  detalleVacio.classList.toggle("oculto", hayCaracteristicas || hayBeneficios);
+
+  modalProducto.classList.add("abierto");
+}
+
+function cerrarDetalle() {
+  modalProducto.classList.remove("abierto");
+}
+
+// Se abre tocando la foto, el nombre o "Ver detalles" de cualquier tarjeta
+contenedor.addEventListener("click", function (evento) {
+  if (!evento.target.closest(".ver-detalles, article img, article h2")) return;
+  abrirDetalle(evento.target.closest("article"));
+});
+
+document.getElementById("cerrar-detalle").addEventListener("click", cerrarDetalle);
+
+// también se cierra tocando afuera de la ventana o con la tecla Esc
+modalProducto.addEventListener("click", function (evento) {
+  if (evento.target === modalProducto) cerrarDetalle();
+});
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape") cerrarDetalle();
+});
+
+// 9. Banner de arriba (se desliza solo) y barra transparente
+const TIEMPO_BANNER = typeof TIEMPO_ENTRE_BANNERS !== "undefined" ? TIEMPO_ENTRE_BANNERS : 5000;
+const DURACION_DESLIZAMIENTO = 600; // milisegundos que tarda en deslizar de un banner al otro
+
+(function iniciarBanner() {
+  const barra = document.querySelector(".barra-superior");
+  const banner = document.getElementById("banner");
+  const lista = (typeof banners !== "undefined" ? banners : []).filter(function (b) {
+    return b && b.imagen;
+  });
+
+  // Sin banners cargados: se esconde y la barra vuelve a ser blanca y fija, como antes
+  if (lista.length === 0) {
+    banner.classList.add("oculto");
+    barra.classList.add("sin-banner");
+    return;
+  }
+
+  const pista = document.getElementById("banner-pista");
+  const cajaPuntos = document.getElementById("banner-puntos");
+  const total = lista.length;
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duracion = reducido ? 0 : DURACION_DESLIZAMIENTO;
+
+  // ----- Armar los banners -----
+  function crearSlide(datos, esCopia) {
+    const slide = document.createElement("div");
+    slide.className = "banner-slide";
+    if (esCopia) slide.setAttribute("aria-hidden", "true");
+
+    const imagen = document.createElement("img");
+    imagen.src = datos.imagen;
+    imagen.alt = esCopia ? "" : (datos.alt || "");
+    imagen.draggable = false;
+
+    let contenido = imagen;
+    if (datos.imagenMovil) {
+      const picture = document.createElement("picture");
+      const fuente = document.createElement("source");
+      fuente.media = "(max-width: 600px)";
+      fuente.srcset = encodeURI(datos.imagenMovil);
+      picture.append(fuente, imagen);
+      contenido = picture;
+    }
+
+    if (datos.enlace) {
+      const enlace = document.createElement("a");
+      enlace.href = datos.enlace;
+      if (/^https?:/i.test(datos.enlace)) {
+        enlace.target = "_blank";
+        enlace.rel = "noopener";
+      }
+      if (esCopia) enlace.tabIndex = -1;
+      enlace.appendChild(contenido);
+      slide.appendChild(enlace);
+    } else {
+      slide.appendChild(contenido);
+    }
+    return slide;
+  }
+
+  lista.forEach(function (datos) {
+    pista.appendChild(crearSlide(datos, false));
+  });
+
+  // Se agrega una copia del primero al final: así, después del último, el
+  // banner sigue deslizando hacia el costado en vez de "rebobinar" hasta el principio.
+  if (total > 1) {
+    pista.appendChild(crearSlide(lista[0], true));
+  } else {
+    banner.classList.add("banner-unico");
+  }
+
+  // ----- Movimiento -----
+  let actual = 0;
+  let animando = false;
+  let temporizadorFin;
+
+  const puntos = total > 1 ? lista.map(function (_, i) {
+    const punto = document.createElement("button");
+    punto.type = "button";
+    punto.className = "banner-punto";
+    punto.setAttribute("aria-label", "Ir al banner " + (i + 1));
+    punto.addEventListener("click", function () {
+      irA(i);
+      programar();
+    });
+    cajaPuntos.appendChild(punto);
+    return punto;
+  }) : [];
+
+  function marcarPunto() {
+    const visible = actual % total;
+    puntos.forEach(function (punto, i) {
+      punto.classList.toggle("activo", i === visible);
+    });
+  }
+
+  function ponerPosicion(indice) {
+    pista.style.transform = "translateX(" + (-100 * indice) + "%)";
+  }
+
+  function saltarA(indice) {            // cambia de lugar sin animación
+    pista.style.transition = "none";
+    ponerPosicion(indice);
+    actual = indice;
+    void pista.offsetWidth;             // obliga al navegador a aplicar el cambio ya
+    marcarPunto();
+  }
+
+  function deslizarA(indice) {
+    clearTimeout(temporizadorFin);
+    animando = true;
+    pista.style.transition = "transform " + duracion + "ms ease-in-out";
+    ponerPosicion(indice);
+    actual = indice;
+    marcarPunto();
+    temporizadorFin = setTimeout(function () {
+      animando = false;
+      if (actual === total) saltarA(0); // llegó a la copia del primero: vuelve al verdadero sin que se note
+    }, duracion + 50);
+  }
+
+  function siguiente() {
+    if (animando || total < 2) return;
+    deslizarA(actual + 1);
+  }
+
+  function anterior() {
+    if (animando || total < 2) return;
+    if (actual === 0) saltarA(total);   // se ubica en la copia del primero y retrocede desde ahí
+    deslizarA(actual - 1);
+  }
+
+  function irA(indice) {
+    if (animando || indice === actual) return;
+    deslizarA(indice);
+  }
+
+  saltarA(0);
+
+  // ----- Pasar solo cada tanto -----
+  let temporizadorAuto;
+  let pausado = false;
+
+  function programar() {
+    clearTimeout(temporizadorAuto);
+    if (total < 2 || reducido || pausado || document.hidden) return;
+    temporizadorAuto = setTimeout(function () {
+      siguiente();
+      programar();
+    }, TIEMPO_BANNER);
+  }
+
+  function pausar(valor) {
+    pausado = valor;
+    programar();
+  }
+
+  // Se frena mientras el mouse está encima o hay un botón del banner con foco
+  if (window.matchMedia("(hover: hover)").matches) {
+    banner.addEventListener("mouseenter", function () { pausar(true); });
+    banner.addEventListener("mouseleave", function () { pausar(false); });
+  }
+  banner.addEventListener("focusin", function () { pausar(true); });
+  banner.addEventListener("focusout", function () { pausar(false); });
+  document.addEventListener("visibilitychange", programar);
+
+  document.getElementById("banner-siguiente").addEventListener("click", function () {
+    siguiente();
+    programar();
+  });
+  document.getElementById("banner-anterior").addEventListener("click", function () {
+    anterior();
+    programar();
+  });
+
+  // Deslizar con el dedo en el celular
+  let inicioX = 0;
+  let inicioY = 0;
+  banner.addEventListener("touchstart", function (evento) {
+    inicioX = evento.touches[0].clientX;
+    inicioY = evento.touches[0].clientY;
+  }, { passive: true });
+  banner.addEventListener("touchend", function (evento) {
+    const toque = evento.changedTouches[0];
+    const dx = toque.clientX - inicioX;
+    const dy = toque.clientY - inicioY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) siguiente(); else anterior();
+    programar();
+  }, { passive: true });
+
+  programar();
+
+  // ----- Barra transparente -----
+  // Es transparente solo mientras se ve el banner y nadie la está usando.
+  // Solo en pantallas grandes: en el celular la barra tiene varias filas y taparía el banner
+  const pantallaGrande = window.matchMedia("(min-width: 801px)");
+  let mouseEncima = false;
+
+  function tieneFoco() {
+    try {
+      return barra.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function actualizarBarra() {
+    const pasoElBanner = window.scrollY >= banner.offsetHeight - barra.offsetHeight;
+    const carritoAbierto = panelCarrito.classList.contains("abierto");
+    barra.classList.toggle(
+      "barra-transparente",
+      pantallaGrande.matches && !pasoElBanner && !mouseEncima && !tieneFoco() && !carritoAbierto
+    );
+  }
+
+  barra.addEventListener("mouseenter", function () { mouseEncima = true; actualizarBarra(); });
+  barra.addEventListener("mouseleave", function () { mouseEncima = false; actualizarBarra(); });
+  barra.addEventListener("focusin", actualizarBarra);
+  barra.addEventListener("focusout", function () { setTimeout(actualizarBarra, 0); });
+  window.addEventListener("scroll", actualizarBarra, { passive: true });
+  window.addEventListener("resize", actualizarBarra);
+  new MutationObserver(actualizarBarra).observe(panelCarrito, { attributes: true, attributeFilter: ["class"] });
+
+  actualizarBarra();
+})();
