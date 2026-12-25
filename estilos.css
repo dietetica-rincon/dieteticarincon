@@ -639,10 +639,59 @@ header h1 {
   white-space: nowrap;
 }
 
-#buscador {
+.caja-buscador {
+  position: relative;   /* el cuadro de sugerencias se ubica respecto de esta caja */
   flex: 1;
   min-width: 0;
   max-width: 420px;
+}
+
+.sugerencias {
+  display: none;
+  position: absolute;
+  top: 100%;            /* justo debajo del buscador */
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sombra) 25%, transparent);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.sugerencias.abierto {
+  display: block;
+}
+
+.sugerencias li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.sugerencias li:hover {
+  background: var(--superficie-2);
+}
+
+.sugerencias .borrar {
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#buscador {
+  width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--borde);
   background: var(--control-barra);
@@ -1002,7 +1051,7 @@ article.sin-stock .boton:disabled {
     font-size: 16px;
   }
 
-  #buscador {
+  .caja-buscador {
     order: 3;
     flex: 1 1 100%;
     max-width: none;
@@ -1534,4 +1583,18 @@ article.sin-stock .boton:disabled {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ===================== CELULAR: MODO BÚSQUEDA ===================== */
+
+@media (max-width: 800px) {
+  /* sin banner, los resultados se ven mientras se escribe */
+  .buscando .banner {
+    display: none;
+  }
+
+  /* cuadro de sugerencias bajo (unas 3 filas); el resto se ve deslizando */
+  .sugerencias {
+    max-height: 130px;
+  }
 }

@@ -387,6 +387,14 @@ function aplicarFiltros() {
   if (!productosListos) return;
 
   const texto = normalizar(buscador.value);
+
+  // Marca la página mientras se busca: en celular el CSS oculta el banner
+  document.body.classList.toggle("buscando", texto !== "");
+  // y si se había bajado por el catálogo, sube para mostrar los primeros resultados
+  if (texto !== "" && window.matchMedia("(max-width: 800px)").matches) {
+    window.scrollTo(0, 0);
+  }
+
   const tarjetas = document.querySelectorAll("#productos article");
   let coincidencias = 0;
 
@@ -446,6 +454,121 @@ buscador.addEventListener("input", function () {
     enlaceTodos.parentElement.scrollLeft = 0; // en celular, para que se vea "Todos"
   }
   aplicarFiltros();
+});
+
+// 4b. Sugerencias e historial del buscador
+const panelSugerencias = document.getElementById("sugerencias");
+const CLAVE_HISTORIAL = "historialBusquedas";
+const MAX_HISTORIAL = 8;      // cuántas búsquedas guarda
+const MAX_SUGERENCIAS = 6;    // cuántas sugerencias muestra
+
+// --- Historial (localStorage) ---
+function leerHistorial() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_HISTORIAL)) || [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function guardarHistorial(lista) {
+  try { localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(lista)); } catch (error) {}
+}
+
+function agregarAlHistorial(texto) {
+  texto = texto.trim();
+  if (!texto) return;
+  // saca la misma búsqueda si ya estaba, y la pone primera
+  const lista = leerHistorial().filter(function (t) {
+    return normalizar(t) !== normalizar(texto);
+  });
+  lista.unshift(texto);
+  guardarHistorial(lista.slice(0, MAX_HISTORIAL));
+}
+
+function borrarDelHistorial(texto) {
+  guardarHistorial(leerHistorial().filter(function (t) { return t !== texto; }));
+}
+
+// --- Cuadro desplegable ---
+function cerrarPanel() {
+  panelSugerencias.classList.remove("abierto");
+}
+
+function dibujarPanel() {
+  const texto = normalizar(buscador.value);
+  const esHistorial = texto === "";
+  let filas;
+
+  if (esHistorial) {
+    filas = leerHistorial();
+  } else {
+    const nombres = Array.from(new Set(catalogo.map(function (p) { return p.nombre; })));
+    filas = nombres
+      .filter(function (nombre) { return normalizar(nombre).includes(texto); })
+      .slice(0, MAX_SUGERENCIAS);
+  }
+
+  panelSugerencias.innerHTML = "";
+  if (filas.length === 0) { cerrarPanel(); return; }
+
+  filas.forEach(function (nombre) {
+    const li = document.createElement("li");
+    li.textContent = nombre;
+    li.dataset.valor = nombre;
+
+    if (esHistorial) {               // solo el historial tiene la ×
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "borrar";
+      x.textContent = "×";
+      x.title = "Quitar del historial";
+      x.dataset.borrar = nombre;
+      li.appendChild(x);
+    }
+    panelSugerencias.appendChild(li);
+  });
+
+  panelSugerencias.classList.add("abierto");
+}
+
+function elegir(nombre) {
+  buscador.value = nombre;
+  elegirCategoria(enlaceTodos);      // la búsqueda se hace en todo el catálogo
+  aplicarFiltros();                  // no salta solo, hay que llamarla
+  agregarAlHistorial(nombre);
+  cerrarPanel();
+}
+
+// --- Eventos ---
+buscador.addEventListener("focus", dibujarPanel);   // al hacer clic: historial
+buscador.addEventListener("input", dibujarPanel);   // al escribir: sugerencias
+
+buscador.addEventListener("keydown", function (evento) {
+  if (evento.key === "Enter") {
+    agregarAlHistorial(buscador.value);
+    cerrarPanel();
+  }
+  if (evento.key === "Escape") cerrarPanel();
+});
+
+panelSugerencias.addEventListener("click", function (evento) {
+  evento.stopPropagation();          // para que no llegue al "cerrar al hacer clic afuera"
+
+  const botonBorrar = evento.target.closest(".borrar");
+  if (botonBorrar) {
+    borrarDelHistorial(botonBorrar.dataset.borrar);
+    dibujarPanel();                  // se redibuja sin esa búsqueda
+    return;
+  }
+
+  const fila = evento.target.closest("li");
+  if (fila) elegir(fila.dataset.valor);
+});
+
+// clic en cualquier otro lado: se cierra
+document.addEventListener("click", function (evento) {
+  if (!evento.target.closest(".caja-buscador")) cerrarPanel();
 });
 
 // En celular las categorías quedan fijas debajo de la barra superior,
