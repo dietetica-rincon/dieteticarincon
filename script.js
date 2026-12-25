@@ -7,13 +7,87 @@ function nombreCategoria(clave) {
   return enlace ? enlace.textContent.trim() : clave;
 }
 
-catalogo.forEach(function (p) {
-  // ¿Está en la lista "sinStock" de productos.js? (no importan mayúsculas ni acentos)
-  const agotado =
-    typeof sinStock !== "undefined" &&
-    sinStock.map(normalizar).includes(normalizar(p.nombre));
+// ---- Stock desde Google Sheets (planilla publicada como CSV) ----
+const URL_STOCK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTLHQkUBVK2DCJkSjI6K-PfwIsahJwJAcEwkz4rmwJKdUeK5e2bmwyYWxedEtBk2oczirugYADufB97/pub?gid=2094675353&single=true&output=csv";
+const ESPERA_MAXIMA_STOCK = 6000; // si la planilla tarda más que esto, se usa el respaldo
 
-  contenedor.innerHTML += `
+// Convierte el texto CSV en una lista de filas, y cada fila en una lista de celdas.
+// Respeta las comillas: la coma de "jugo de arándanos 1,5L" no separa celdas.
+function leerCSV(texto) {
+  const filas = [];
+  let fila = [];
+  let celda = "";
+  let entreComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const letra = texto[i];
+
+    if (entreComillas) {
+      if (letra !== '"') {
+        celda += letra;
+      } else if (texto[i + 1] === '"') {   // dos comillas seguidas = una comilla de verdad
+        celda += '"';
+        i++;
+      } else {
+        entreComillas = false;
+      }
+    } else if (letra === '"') {
+      entreComillas = true;
+    } else if (letra === ",") {            // fin de celda
+      fila.push(celda);
+      celda = "";
+    } else if (letra === "\n") {           // fin de fila
+      fila.push(celda);
+      filas.push(fila);
+      fila = [];
+      celda = "";
+    } else if (letra !== "\r") {
+      celda += letra;
+    }
+  }
+
+  // la última fila puede no terminar con salto de línea
+  if (celda !== "" || fila.length > 0) {
+    fila.push(celda);
+    filas.push(fila);
+  }
+  return filas;
+}
+
+// Pide la planilla y devuelve los nombres (normalizados) de los productos agotados
+async function cargarAgotados() {
+  const control = new AbortController();
+  const reloj = setTimeout(function () { control.abort(); }, ESPERA_MAXIMA_STOCK);
+
+  try {
+    const respuesta = await fetch(URL_STOCK, { signal: control.signal, cache: "no-store" });
+    if (!respuesta.ok) throw new Error("La planilla respondió " + respuesta.status);
+
+    const filas = leerCSV(await respuesta.text());
+    const encabezados = (filas[0] || []).map(normalizar);
+    const colProducto = encabezados.indexOf("producto");
+    const colAgotado = encabezados.indexOf("agotado");
+
+    if (colProducto === -1 || colAgotado === -1 || filas.length < 2) {
+      throw new Error("La planilla no tiene el formato esperado");
+    }
+
+    return filas
+      .slice(1)
+      .filter(function (fila) { return normalizar(fila[colAgotado]) === "true"; })
+      .map(function (fila) { return normalizar(fila[colProducto]); });
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+
+// Crea la tarjeta de cada producto. "agotados" es la lista de nombres sin stock.
+function dibujarProductos(agotados) {
+  contenedor.innerHTML = catalogo.map(function (p) {
+  // (no importan mayúsculas ni acentos)
+  const agotado = agotados.includes(normalizar(p.nombre));
+
+  return `
     <article class="${agotado ? "sin-stock" : ""}" data-nombre="${p.nombre}" data-precio="${p.precio}" data-categoria="${[].concat(p.categoria).join(',')}">
       ${agotado ? '<span class="cartel-sin-stock">Sin stock</span>' : ""}
       <img src="${p.imagen}" alt="${p.nombre}">
@@ -37,7 +111,8 @@ catalogo.forEach(function (p) {
         <span class="boton-texto">${agotado ? "Sin stock" : "Agregar"}</span>
       </button>
     </article>`;
-});
+  }).join("");
+}
 
 // Botones − y + del selector de cantidad
 contenedor.addEventListener("click", function (evento) {
@@ -95,43 +170,44 @@ function mostrarAvisoDescuento(t) {
 
 const TIEMPO_AGREGADO = 3000; // milisegundos que el botón queda bloqueado
 
-const botonesAgregar = document.querySelectorAll("button.boton");
+// Se escucha en el contenedor (y no en cada botón) porque las tarjetas
+// se crean después, cuando llega la planilla
+contenedor.addEventListener("click", function (evento) {
+  const boton = evento.target.closest("button.boton");
+  if (!boton) return;
 
-botonesAgregar.forEach(function (boton) {
-  boton.addEventListener("click", function () {
-    const articulo = boton.closest("article");
-    const nombre = articulo.dataset.nombre;
-    const precio = Number(articulo.dataset.precio);
-    const cantidad = Number(articulo.querySelector(".cantidad").value);
+  const articulo = boton.closest("article");
+  const nombre = articulo.dataset.nombre;
+  const precio = Number(articulo.dataset.precio);
+  const cantidad = Number(articulo.querySelector(".cantidad").value);
 
-    if (cantidad < 1) return;
+  if (cantidad < 1) return;
 
-    // Bloquear el botón hasta que termine todo
-    boton.disabled = true;
+  // Bloquear el botón hasta que termine todo
+  boton.disabled = true;
 
-    if (items[nombre]) {
-      items[nombre].cantidad += cantidad;
-    } else {
-      items[nombre] = {
-        precio: precio,
-        cantidad: cantidad,
-        imagen: articulo.querySelector("img").getAttribute("src")
-      };
-    }
+  if (items[nombre]) {
+    items[nombre].cantidad += cantidad;
+  } else {
+    items[nombre] = {
+      precio: precio,
+      cantidad: cantidad,
+      imagen: articulo.querySelector("img").getAttribute("src")
+    };
+  }
 
-    mostrarCarrito();
-    articulo.querySelector(".cantidad").value = 1;
+  mostrarCarrito();
+  articulo.querySelector(".cantidad").value = 1;
 
-    volarAlCarrito(articulo);
+  volarAlCarrito(articulo);
 
-    boton.querySelector(".boton-texto").textContent = "Agregado ✓";
-    boton.classList.add("agregado");
-    setTimeout(function () {
+  boton.querySelector(".boton-texto").textContent = "Agregado ✓";
+  boton.classList.add("agregado");
+  setTimeout(function () {
     boton.querySelector(".boton-texto").textContent = "Agregar";
-      boton.classList.remove("agregado");
-      boton.disabled = false;
-    }, TIEMPO_AGREGADO);
-  });
+    boton.classList.remove("agregado");
+    boton.disabled = false;
+  }, TIEMPO_AGREGADO);
 });
 
 function volarAlCarrito(articulo) {
@@ -265,14 +341,13 @@ const mensajeVacio = document.createElement("p");
 mensajeVacio.textContent = "No hay productos que coincidan.";
 mensajeVacio.style.display = "none";
 mensajeVacio.style.gridColumn = "1 / -1";
-contenedor.appendChild(mensajeVacio);
 
 // Ordenar por categoría y poner un título antes de cada grupo (se ve solo en "Todos")
 // El orden de los grupos es el mismo del menú de la izquierda.
 const gruposCategoria = {};   // clave normalizada -> lista de tarjetas
 const titulosCategoria = {};  // clave normalizada -> elemento del título
 
-(function agruparPorCategoria() {
+function agruparPorCategoria() {
   const tarjetas = Array.from(contenedor.querySelectorAll("article"));
   const clavesOriginales = {};
 
@@ -305,11 +380,12 @@ const titulosCategoria = {};  // clave normalizada -> elemento del título
       contenedor.insertBefore(tarjeta, mensajeVacio);
     });
   });
-
-  aplicarFiltros();
-})();
+}
 
 function aplicarFiltros() {
+  // Mientras se espera la planilla todavía no hay tarjetas para filtrar
+  if (!productosListos) return;
+
   const texto = normalizar(buscador.value);
   const tarjetas = document.querySelectorAll("#productos article");
   let coincidencias = 0;
@@ -356,6 +432,24 @@ enlacesCategoria.forEach(function (enlace) {
 });
 
 buscador.addEventListener("input", aplicarFiltros);
+
+// ---- Arranque: primero se pide el stock y recién después se dibuja ----
+let productosListos = false;
+contenedor.innerHTML = '<p style="grid-column: 1 / -1">Cargando productos...</p>';
+
+cargarAgotados()
+  .catch(function (error) {
+    // Respaldo: la lista "sinStock" de productos.js
+    console.warn("No se pudo leer la planilla de stock, uso productos.js:", error);
+    return (typeof sinStock !== "undefined" ? sinStock : []).map(normalizar);
+  })
+  .then(function (agotados) {
+    dibujarProductos(agotados);
+    contenedor.appendChild(mensajeVacio);
+    agruparPorCategoria();
+    productosListos = true;
+    aplicarFiltros(); // respeta lo que ya se haya buscado o elegido mientras cargaba
+  });
 
 // 5. Botones del carrito y pedido por WhatsApp
 const NUMERO_WHATSAPP = "5493856479484"; // CAMBIAR por el número del negocio

@@ -8,7 +8,8 @@
 // Cuidá las comillas y las comas: un error acá rompe todo el catálogo.
 // ---------------------------------------------------------------
 
-// Productos que HOY no hay. Agregá el nombre o borralo cuando repongas.
+// RESPALDO: el stock se maneja en la planilla de Google Sheets (columna Agotado).
+// Esta lista solo se usa si la planilla no carga.
 const sinStock = [
   "yerba mañanita",
   "pasta de maní clásica 100g",
