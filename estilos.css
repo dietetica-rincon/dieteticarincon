@@ -29,30 +29,30 @@
 }
 
 /* ---- Tema oscuro ----
-   Base #211F17 · Tarjetas #322F24 · Texto #F1EDDF · Texto secundario #BEB69D
+   Base #18211F · Tarjetas #24322F · Texto #F1EDDF · Texto secundario #BEB69D
    Acentos #7A9C95, #95C6BB y #78BA91 */
 :root[data-tema="oscuro"] {
   color-scheme: dark;
-  --fondo: #211F17;
-  --superficie: #322F24;
-  --tarjeta-fondo: #322F24;
-  --control-barra: #211F17;
-  --superficie-2: #211F17;
+  --fondo: #18211F;
+  --superficie: #24322F;
+  --tarjeta-fondo: #24322F;
+  --control-barra: #18211F;
+  --superficie-2: #18211F;
   --texto: #F1EDDF;
   --texto-suave: #BEB69D;
   --acento: #7A9C95;
-  --sobre-acento: #211F17;
+  --sobre-acento: #18211F;
   --acento-2: #95C6BB;
   --acento-3: #78BA91;
-  --borde: color-mix(in srgb, #BEB69D 30%, transparent);
-  --cat-fondo: #322F24;
+  --borde: color-mix(in srgb, #95C6BB 25%, transparent);
+  --cat-fondo: #24322F;
   --cat-texto: #F1EDDF;
-  --cat-borde: #211F17;
+  --cat-borde: #18211F;
   --cat-activa-fondo: #7A9C95;
-  --cat-activa-texto: #211F17;
+  --cat-activa-texto: #18211F;
   --sobre-foto: #F1EDDF;
-  --velo: #211F17;
-  --sombra: #211F17;
+  --velo: #18211F;
+  --sombra: #18211F;
 }
 
 /* el dibujo de fondo se oscurece mezclándolo con el color base */

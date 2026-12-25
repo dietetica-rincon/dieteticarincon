@@ -880,10 +880,6 @@ const raiz = document.documentElement;
 const botonTema = document.getElementById("boton-tema");
 let temporizadorTema;
 
-function temaGuardado() {
-  try { return localStorage.getItem("tema"); } catch (error) { return null; }
-}
-
 function aplicarTema(tema) {
   raiz.dataset.tema = tema;
   const texto = tema === "oscuro" ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
@@ -906,9 +902,4 @@ botonTema.addEventListener("click", function () {
   const nuevo = raiz.dataset.tema === "oscuro" ? "claro" : "oscuro";
   cambiarConTransicion(nuevo);
   try { localStorage.setItem("tema", nuevo); } catch (error) {} // recuerda la elección
-});
-
-// Si la persona nunca eligió, se sigue la apariencia del dispositivo
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (evento) {
-  if (!temaGuardado()) cambiarConTransicion(evento.matches ? "oscuro" : "claro");
 });
