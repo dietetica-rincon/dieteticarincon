@@ -1,8 +1,77 @@
+/* ===================== TEMAS ===================== */
+/* Todos los colores de la página salen de acá. */
+
+/* ---- Tema claro (paleta original) ----
+   Principal #765E5E · Secundario #8EADA6 · Terciario #BAD5C4
+   Fondo #FEFCF1 (crema claro) · Fondo alternativo #F8F3E4 */
+:root {
+  color-scheme: light;
+  --fondo: #FEFCF1;
+  --superficie: #FEFCF1;          /* tarjetas, barra, ventanas */
+  --tarjeta-fondo: #FEFCF1;   /* fondo de cada producto */
+  --control-barra: var(--tarjeta-fondo);      /* buscador y botones de la barra */
+  --superficie-2: #F8F3E4;        /* buscador, botones secundarios */
+  --texto: #765E5E;
+  --texto-suave: #765E5E;
+  --acento: #765E5E;              /* botones principales */
+  --sobre-acento: #FEFCF1;        /* texto arriba de los botones */
+  --acento-2: #8EADA6;
+  --acento-3: #BAD5C4;
+  --borde: #BAD5C4;
+  --cat-fondo: #BAD5C4;
+  --cat-texto: #765E5E;
+  --cat-borde: #8EADA6;
+  --cat-activa-fondo: #9CB9B2;
+  --cat-activa-texto: #765E5E;
+  --sobre-foto: #FEFCF1;          /* texto y flechas sobre el banner */
+  --velo: #765E5E;                /* sombreado sobre el banner y ventanas */
+  --sombra: #765E5E;
+}
+
+/* ---- Tema oscuro ----
+   Base #211F17 · Tarjetas #322F24 · Texto #F1EDDF · Texto secundario #BEB69D
+   Acentos #7A9C95, #95C6BB y #78BA91 */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #211F17;
+  --superficie: #322F24;
+  --tarjeta-fondo: #322F24;
+  --control-barra: #211F17;
+  --superficie-2: #211F17;
+  --texto: #F1EDDF;
+  --texto-suave: #BEB69D;
+  --acento: #7A9C95;
+  --sobre-acento: #211F17;
+  --acento-2: #95C6BB;
+  --acento-3: #78BA91;
+  --borde: color-mix(in srgb, #BEB69D 30%, transparent);
+  --cat-fondo: #322F24;
+  --cat-texto: #F1EDDF;
+  --cat-borde: #211F17;
+  --cat-activa-fondo: #7A9C95;
+  --cat-activa-texto: #211F17;
+  --sobre-foto: #F1EDDF;
+  --velo: #211F17;
+  --sombra: #211F17;
+}
+
+/* el dibujo de fondo se oscurece mezclándolo con el color base */
+:root[data-tema="oscuro"] body {
+  background-blend-mode: multiply;
+}
+
+/* transición suave: la clase la pone script.js solo mientras cambia el tema */
+.cambiando-tema *,
+.cambiando-tema *::before,
+.cambiando-tema *::after {
+  transition: background-color 0.4s, color 0.4s, border-color 0.4s,
+              box-shadow 0.4s, fill 0.4s, stroke 0.4s !important;
+}
 body {
   font-family: Arial, sans-serif;
-  color: #333;
+  color: var(--texto);
   margin: 0;
-  background-color: #f3eac7;
+  background-color: var(--fondo);
   background-image: url("img/fondo11.jpg");
   background-size: cover;
   background-position: center;
@@ -25,8 +94,8 @@ footer {
   position: fixed;
   top: 16px;
   right: 16px;
-  background: #e0c389;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
   border: none;
   padding: 10px 18px;
   border-radius: 6px;
@@ -45,11 +114,11 @@ footer {
   max-width: calc(100vw - 32px);
   max-height: 70vh;
   overflow-y: auto;
-  background: white;
-  border: 2px solid rgb(238, 214, 147);
+  background: var(--superficie);
+  border: 2px solid var(--borde);
   border-radius: 12px;
   padding: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sombra) 25%, transparent);
   z-index: 10;
 }
 
@@ -76,12 +145,12 @@ footer {
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: #777;
-  border-bottom: 2px solid #eee;
+  color: var(--texto-suave);
+  border-bottom: 2px solid var(--borde);
 }
 
 #lista-carrito li {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--borde);
 }
 
 .carrito-encabezado span:nth-child(2),
@@ -109,7 +178,7 @@ footer {
   height: 40px;
   object-fit: cover;
   border-radius: 6px;
-  background: #eee;
+  background: var(--superficie-2);
 }
 
 .item-precio {
@@ -117,7 +186,7 @@ footer {
 }
 
 .vacio {
-  color: #777;
+  color: var(--texto-suave);
   text-align: center;
   margin: 16px 0;
 }
@@ -146,21 +215,21 @@ footer {
 }
 
 #finalizar-compra {
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
 }
 
 #finalizar-compra:hover {
-  background: #658480;
+  filter: brightness(0.92);
 }
 
 #vaciar-carrito {
-  background: #e9ddc5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
 }
 
 #vaciar-carrito:hover {
-  background: #d9c9aa;
+  filter: brightness(0.92);
 }
 
 /* ---------- Estructura: categorías + productos ---------- */
@@ -178,9 +247,9 @@ footer {
 /* ---------- Categorías ---------- */
 
 .categorias {
-  background: #d8eadd;
+  background: var(--cat-fondo);
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--sombra) 15%, transparent);
 
   /* queda fijo en pantalla y tiene su propio scroll */
   position: sticky;
@@ -195,11 +264,11 @@ footer {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  color: #3a2e22;
+  color: var(--cat-texto);
   text-decoration: none;
   font-weight: bold;
   text-transform: uppercase;
-  border-bottom: 1px solid #c1cfbf;
+  border-bottom: 1px solid var(--cat-borde);
 }
 
 .categorias a::after {
@@ -212,24 +281,16 @@ footer {
 }
 
 .categorias a:hover {
-  background: #b6d2c4;
-  color: #3a2e22;
+  background: var(--cat-activa-fondo);
+  color: var(--cat-activa-texto);
 }
 
 .categorias a.activa {
-  background: #b6d2c4;
-  color: #3a2e22;
+  background: var(--cat-activa-fondo);
+  color: var(--cat-activa-texto);
 }
 
 /* ---------- Productos ---------- */
-
-:root {
-  --tarjeta-borde: #efe3bf;
-  --tarjeta-texto: #382b1d;
-  --tarjeta-boton: #779692;
-  --tarjeta-boton-hover: #658480;
-  --tarjeta-agregado: #658480;
-}
 
 section {
   display: grid;
@@ -240,18 +301,18 @@ section {
 article {
   display: flex;
   flex-direction: column;
-  background: #fffbef;
-  border: 1.5px solid var(--tarjeta-borde);
+  background: var(--tarjeta-fondo);
+  border: 1.5px solid var(--borde);
   border-radius: 14px;
   padding: 12px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--sombra) 18%, transparent);
 }
 
 article img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  background: #eee;
+  background: var(--superficie-2);
   border-radius: 8px;
   margin-bottom: 12px;
 }
@@ -261,7 +322,7 @@ article img {
   font-size: 12px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: #3f382b;
+  color: var(--texto-suave);
 }
 
 article h2 {
@@ -269,14 +330,14 @@ article h2 {
   font-size: 16px;
   line-height: 1.25;
   text-transform: uppercase;
-  color: var(--tarjeta-texto);
+  color: var(--texto);
 }
 
 .precio {
   margin: 0 0 12px;
   font-size: 20px;
   font-weight: bold;
-  color: var(--tarjeta-texto);
+  color: var(--texto);
 }
 
 .selector-cantidad {
@@ -284,7 +345,7 @@ article h2 {
   height: 40px;
   margin-top: auto;
   margin-bottom: 10px;
-  border: 1px solid #d9c9aa;
+  border: 1px solid var(--borde);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -292,24 +353,24 @@ article h2 {
 .selector-cantidad button {
   flex: 0 0 40px;
   border: none;
-  background: #bea07f;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
   font-size: 20px;
   cursor: pointer;
 }
 
 .selector-cantidad button:hover {
-  background: #ae8f70;
+  filter: brightness(0.92);
 }
 
 .cantidad {
   flex: 1;
   min-width: 0;
   border: none;
-  border-left: 1px solid #d9c9aa;
-  border-right: 1px solid #d9c9aa;
-  background: #fffbef;
-  color: #382b1d;
+  border-left: 1px solid var(--borde);
+  border-right: 1px solid var(--borde);
+  background: var(--tarjeta-fondo);
+  color: var(--texto);
   text-align: center;
   font-size: 16px;
   -moz-appearance: textfield;
@@ -331,8 +392,8 @@ article h2 {
   height: 44px;
   border: none;
   border-radius: 10px;
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
   font-size: 14px;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -343,13 +404,13 @@ article h2 {
 }
 
 .boton:hover {
-  background: #658480;
+  filter: brightness(0.92);
 }
 
 /* Va después del hover para que el color "agregado" no se pise */
 .boton.agregado {
-  background: #658480;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
 }
 
 .boton:disabled {
@@ -376,7 +437,7 @@ article h2 {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--velo) 65%, transparent);
   align-items: center;
   justify-content: center;
   padding: 16px;
@@ -388,7 +449,7 @@ article h2 {
 }
 
 .modal-contenido {
-  background: white;
+  background: var(--superficie);
   border-radius: 12px;
   padding: 24px;
   width: 100%;
@@ -410,7 +471,7 @@ article h2 {
 .modal-contenido input {
   width: 100%;
   padding: 10px;
-  border: 1px solid #c4c4c4;
+  border: 1px solid var(--borde);
   border-radius: 6px;
   font-size: 16px;
   box-sizing: border-box;
@@ -433,13 +494,13 @@ article h2 {
 }
 
 #enviar-pedido {
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
 }
 
 #cancelar-pedido {
-  background: #e9ddc5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
 }
 .medios-pago {
   border: none;
@@ -476,27 +537,27 @@ article h2 {
   text-align: center;
   font-size: 15px;
   font-weight: bold;
-  border: 2px solid #ae8f70;
+  border: 2px solid var(--borde);
   border-radius: 8px;
   cursor: pointer;
 }
 
 .opcion-pago span:hover {
-  border-color: #779692;
+  border-color: var(--acento);
 }
 
 .opcion-pago input:checked + span {
-  background: #e9ddc5;
-  border-color: #779692;
+  background: var(--superficie-2);
+  border-color: var(--acento);
 }
 
 .opcion-pago input:focus-visible + span {
-  outline: 2px solid #111;
+  outline: 2px solid var(--texto);
   outline-offset: 2px;
 }
 header h1 {
   display: inline-block;
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--superficie) 95%, transparent);
   padding: 8px 20px;
   border-radius: 10px;
   margin: 0;
@@ -507,15 +568,15 @@ header h1 {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #e9ddc5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
 }
 
 .item-quitar:hover {
-  background: #d9c9aa;
+  filter: brightness(0.92);
 }
 #boton-carrito {
   display: flex;
@@ -552,8 +613,8 @@ header h1 {
   align-items: center;
   gap: 16px;
   padding: 10px 16px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background: var(--tarjeta-fondo);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--sombra) 25%, transparent);
   transition: background-color 0.3s, box-shadow 0.3s;
 }
 
@@ -561,7 +622,7 @@ header h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #111;
+  color: var(--texto);
   text-decoration: none;
 }
 
@@ -583,9 +644,9 @@ header h1 {
   min-width: 0;
   max-width: 420px;
   padding: 10px 14px;
-  border: 1px solid #d9bf83;
-  background: #f5e8c5;
-  color: #382b1d;
+  border: 1px solid var(--borde);
+  background: var(--control-barra);
+  color: var(--texto);
   border-radius: 20px;
   font-size: 16px;
   box-sizing: border-box;
@@ -599,10 +660,10 @@ header h1 {
 
 .boton-barra {
   padding: 10px 14px;
-  border: 1px solid #ae8f70;
+  border: 1px solid var(--acento-2);
   border-radius: 6px;
-  background: #f8f1df;
-  color: #493b30;
+  background: var(--control-barra);
+  color: var(--texto);
   font-size: 14px;
   font-weight: bold;
   white-space: nowrap;
@@ -610,7 +671,7 @@ header h1 {
 }
 
 .boton-barra:hover {
-  background: #e9ddc5;
+  filter: brightness(0.92);
 }
 
 /* El carrito ahora vive dentro de la barra */
@@ -631,17 +692,17 @@ header h1 {
   max-width: 520px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #fffbef;
+  background: var(--superficie);
 }
 
 .modal-como h2 {
   margin-bottom: 4px;
-  color: #382b1d;
+  color: var(--texto);
 }
 
 .como-intro {
   margin: 0 0 18px;
-  color: #3f382b;
+  color: var(--texto-suave);
 }
 
 .pasos-compra {
@@ -669,8 +730,8 @@ header h1 {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
   font-weight: bold;
 }
 
@@ -682,32 +743,32 @@ header h1 {
   top: 42px;
   bottom: 6px;
   width: 2px;
-  background: #d9c9aa;
+  background: var(--acento-3);
 }
 
 .paso-titulo {
   margin: 0 0 4px;
   font-size: 16px;
-  color: #382b1d;
+  color: var(--texto);
 }
 
 .paso-texto {
   margin: 0 0 8px;
   font-size: 14px;
   line-height: 1.45;
-  color: #3f382b;
+  color: var(--texto-suave);
 }
 
 /* el "Qué pasa:" al final de cada paso */
 .paso-pasa {
   margin: 0;
   padding: 8px 10px;
-  background: #e9ddc5;
-  border-left: 4px solid #779692;
+  background: var(--superficie-2);
+  border-left: 4px solid var(--acento-2);
   border-radius: 6px;
   font-size: 13px;
   line-height: 1.4;
-  color: #3a2e22;
+  color: var(--texto);
 }
 
 #cerrar-como-comprar {
@@ -716,15 +777,15 @@ header h1 {
   padding: 12px;
   border: none;
   border-radius: 6px;
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
 }
 
 #cerrar-como-comprar:hover {
-  background: #658480;
+  filter: brightness(0.92);
 }
 
 /* ---------- Carrito: título con botón para cerrar ---------- */
@@ -738,7 +799,7 @@ header h1 {
 .carrito-titulo h3 {
   margin: 0;
   font-size: 18px;
-  color: #382b1d;
+  color: var(--texto);
 }
 
 #cerrar-carrito {
@@ -747,15 +808,15 @@ header h1 {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #e9ddc5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 
 #cerrar-carrito:hover {
-  background: #d9c9aa;
+  filter: brightness(0.92);
 }
 
 /* ---------- Aviso de descuento en el carrito ---------- */
@@ -771,16 +832,16 @@ header h1 {
 
 .descuento-aplicado {
   padding: 8px 10px;
-  background: #dcebdd;
-  color: #2f5d3a;
+  background: var(--superficie-2);
+  color: var(--texto);
   border-radius: 6px;
   font-weight: bold;
 }
 
 .descuento-falta {
   padding: 8px 10px;
-  background: #f5e8c5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
   border-radius: 6px;
 }
 
@@ -789,17 +850,17 @@ header h1 {
   max-width: 440px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #fffbef;
+  background: var(--superficie);
 }
 
 .modal-contacto h2 {
   margin-bottom: 4px;
-  color: #382b1d;
+  color: var(--texto);
 }
 
 .contacto-intro {
   margin: 0 0 16px;
-  color: #3f382b;
+  color: var(--texto-suave);
 }
 
 .contacto-opcion {
@@ -808,17 +869,17 @@ header h1 {
   gap: 14px;
   margin-bottom: 10px;
   padding: 12px 14px;
-  border: 1px solid #efe3bf;
+  border: 1px solid var(--borde);
   border-radius: 10px;
-  background: white;
-  color: #382b1d;
+  background: var(--superficie);
+  color: var(--texto);
   text-decoration: none;
   transition: background 0.15s, border-color 0.15s;
 }
 
 .contacto-opcion:hover {
-  background: #f5e8c5;
-  border-color: #d9bf83;
+  background: var(--superficie-2);
+  border-color: var(--acento-2);
 }
 
 .contacto-icono {
@@ -829,14 +890,14 @@ header h1 {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #779692;
+  background: var(--acento);
 }
 
 .contacto-icono svg {
   width: 24px;
   height: 24px;
   fill: none;
-  stroke: white;
+  stroke: var(--sobre-acento);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -851,7 +912,7 @@ header h1 {
   display: block;
   margin-top: 2px;
   font-size: 13px;
-  color: #6b5c47;
+  color: var(--texto-suave);
 }
 
 #cerrar-contacto {
@@ -860,15 +921,15 @@ header h1 {
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: #779692;
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
 
 #cerrar-contacto:hover {
-  background: #658480;
+  filter: brightness(0.92);
 }
 
 @media (max-width: 800px) {
@@ -895,8 +956,8 @@ article.sin-stock img {
   left: 20px;
   padding: 6px 12px;
   border-radius: 20px;
-  background: #493b30;
-  color: white;
+  background: var(--texto);
+  color: var(--superficie);
   font-size: 13px;
   font-weight: bold;
   text-transform: uppercase;
@@ -910,8 +971,8 @@ article.sin-stock .selector-cantidad {
 }
 
 article.sin-stock .boton:disabled {
-  background: #bdb4a3;
-  color: white;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
   cursor: not-allowed;
 }
 
@@ -955,8 +1016,16 @@ article.sin-stock .boton:disabled {
 
 /* ---------- Celular: categorías en fila deslizable ---------- */
 @media (max-width: 800px) {
+  /* sin grilla: dentro de una grilla la barra no podría quedar fija al bajar */
+  .contenido {
+    display: block;
+  }
+
   .categorias {
-    position: static;      /* ya no queda fijo encima de los productos */
+    position: sticky;      /* queda fija justo debajo de la barra superior */
+    top: var(--alto-barra, 100px);   /* el alto real lo calcula script.js */
+    z-index: 10;           /* por encima de los productos, debajo de la barra */
+    margin-bottom: 15px;
     max-height: none;
     display: flex;         /* categorías en una fila */
     overflow-x: auto;      /* se desliza con el dedo hacia los costados */
@@ -968,7 +1037,7 @@ article.sin-stock .boton:disabled {
     white-space: nowrap;
     padding: 12px 16px;
     border-bottom: none;
-    border-right: 1px solid #c1cfbf;
+    border-right: 1px solid var(--cat-borde);
   }
 
   .categorias a::after {
@@ -1034,10 +1103,10 @@ article.sin-stock .boton:disabled {
   grid-column: 1 / -1;
   margin: 24px 0 4px;
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.85);   /* blanco casi opaco: subí el 0.85 para más blanco, bajalo para más transparencia */
-  color: var(--tarjeta-texto);
+  background: var(--tarjeta-fondo);
+  color: var(--texto);
   border-radius: 10px;
-  border-bottom: 2px solid #d9c9aa;
+  border-bottom: 2px solid var(--acento-2);
   font-size: 1.2rem;
 }
 
@@ -1053,7 +1122,7 @@ article h2 {
   padding: 0;
   border: none;
   background: none;
-  color: #658480;
+  color: var(--acento);
   font-size: 13px;
   font-weight: bold;
   text-decoration: underline;
@@ -1061,7 +1130,7 @@ article h2 {
 }
 
 .ver-detalles:hover {
-  color: #4f6b67;
+  filter: brightness(0.92);
 }
 
 .modal-producto {
@@ -1072,21 +1141,21 @@ article h2 {
   max-width: 780px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #fffbef;
+  background: var(--superficie);
 }
 
 .detalle-imagen {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  background: #eee;
+  background: var(--superficie-2);
   border-radius: 12px;
 }
 
 .detalle-info h2 {
   margin: 0 0 8px;
   text-transform: uppercase;
-  color: var(--tarjeta-texto);
+  color: var(--texto);
 }
 
 .detalle-sin-stock {
@@ -1094,8 +1163,8 @@ article h2 {
   margin: 0 0 8px;
   padding: 4px 12px;
   border-radius: 20px;
-  background: #493b30;
-  color: white;
+  background: var(--texto);
+  color: var(--superficie);
   font-size: 13px;
   font-weight: bold;
   text-transform: uppercase;
@@ -1111,7 +1180,7 @@ article h2 {
   font-size: 14px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: var(--tarjeta-texto);
+  color: var(--texto);
 }
 
 .detalle-bloque ul {
@@ -1119,7 +1188,7 @@ article h2 {
   padding-left: 20px;
   font-size: 15px;
   line-height: 1.5;
-  color: #3f382b;
+  color: var(--texto-suave);
 }
 
 /* los beneficios llevan tilde en vez de punto */
@@ -1138,12 +1207,12 @@ article h2 {
   position: absolute;
   left: 0;
   font-weight: bold;
-  color: #779692;
+  color: var(--acento);
 }
 
 .detalle-vacio {
   margin: 16px 0 0;
-  color: #6b5c47;
+  color: var(--texto-suave);
 }
 
 #cerrar-detalle {
@@ -1155,8 +1224,8 @@ article h2 {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #e9ddc5;
-  color: #493b30;
+  background: var(--superficie-2);
+  color: var(--texto);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -1164,7 +1233,7 @@ article h2 {
 }
 
 #cerrar-detalle:hover {
-  background: #d9c9aa;
+  filter: brightness(0.92);
 }
 
 @media (max-width: 800px) {
@@ -1188,7 +1257,7 @@ article h2 {
   overflow: hidden;
   height: clamp(230px, 32vw, 380px);
   margin-bottom: 16px;
-  background: #d8eadd;
+  background: var(--acento-3);
 }
 
 .banner-pista {
@@ -1227,8 +1296,8 @@ article h2 {
   padding: 0 0 4px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
-  color: #382b1d;
+  background: color-mix(in srgb, var(--sobre-foto) 70%, transparent);
+  color: var(--velo);
   font-size: 30px;
   line-height: 1;
   cursor: pointer;
@@ -1242,7 +1311,7 @@ article h2 {
 }
 
 .banner-flecha:hover {
-  background: white;
+  background: var(--sobre-foto);
 }
 
 .banner-anterior { left: 16px; }
@@ -1270,15 +1339,15 @@ article h2 {
   padding: 0;
   border: none;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+  background: color-mix(in srgb, var(--sobre-foto) 60%, transparent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--velo) 60%, transparent);
   cursor: pointer;
   transition: width 0.3s, background 0.3s;
 }
 
 .banner-punto.activo {
   width: 28px;
-  background: white;
+  background: var(--sobre-foto);
 }
 
 /* Con un solo banner no hacen falta flechas ni puntitos */
@@ -1322,7 +1391,7 @@ article h2 {
   position: absolute;
   inset: 0 0 -30px 0;
   z-index: -1;
-  background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
+  background: linear-gradient(color-mix(in srgb, var(--velo) 80%, transparent), transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
@@ -1331,7 +1400,7 @@ article h2 {
 /* Estado transparente: la clase la pone el JavaScript mientras se ve el banner
    y no hay mouse, foco ni carrito abierto sobre la barra */
 .barra-superior.barra-transparente {
-  background-color: rgba(255, 255, 255, 0);
+  background-color: transparent;
   box-shadow: none;
 }
 
@@ -1340,22 +1409,22 @@ article h2 {
 }
 
 .barra-superior.barra-transparente .nombre-local {
-  color: white;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  color: var(--sobre-foto);
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--velo) 80%, transparent);
 }
 
 .barra-superior.barra-transparente .boton-barra,
 .barra-superior.barra-transparente #boton-carrito,
 .barra-superior.barra-transparente #buscador {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.65);
-  color: white;
+  background: color-mix(in srgb, var(--sobre-foto) 18%, transparent);
+  border-color: color-mix(in srgb, var(--sobre-foto) 65%, transparent);
+  color: var(--sobre-foto);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 
 .barra-superior.barra-transparente #buscador::placeholder {
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--sobre-foto) 85%, transparent);
 }
 
 @media (max-width: 600px) {
@@ -1376,4 +1445,93 @@ article h2 {
   .barra-superior::before {
     display: none;
   }
+}
+
+/* ===================== BOTÓN FLOTANTE DE WHATSAPP ===================== */
+
+#boton-whatsapp {
+  position: fixed;         /* siempre en el mismo lugar de la pantalla */
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;             /* sobre los productos; debajo del carrito y las ventanas */
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sombra) 35%, transparent);
+  transition: transform 0.2s;
+}
+
+#boton-whatsapp:hover {
+  transform: scale(1.08);
+}
+
+#boton-whatsapp img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;      /* recorta la imagen en círculo */
+  object-fit: cover;
+}
+
+/* espacio al final de la página para que el botón no tape el último "Agregar" */
+footer {
+  padding-bottom: 72px;
+}
+
+/* ===================== BOTÓN DE TEMA (sol / luna) ===================== */
+
+.boton-tema {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 40px;
+  flex: none;
+}
+
+.boton-tema svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* en claro se ve la luna (para pasar a oscuro) y en oscuro, el sol */
+.boton-tema .icono-sol,
+:root[data-tema="oscuro"] .boton-tema .icono-luna {
+  display: none;
+}
+
+:root[data-tema="oscuro"] .boton-tema .icono-sol {
+  display: block;
+}
+
+/* los campos de texto no heredan los colores solos */
+.modal-contenido input {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+#buscador::placeholder {
+  color: var(--texto-suave);
+}
+
+article.sin-stock .boton:disabled {
+  border: 1px solid var(--texto-suave);
+}
+
+/* ===================== ICONOS DE LOS BOTONES DE LA BARRA ===================== */
+
+.icono-barra {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: -4px;    /* alinea el icono con el texto */
+  fill: none;
+  stroke: currentColor;    /* toma el mismo color que el texto */
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

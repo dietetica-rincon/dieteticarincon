@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dietetica Rincón</title>
     <link rel="icon" type="image/png" href="img/ttttt.png">
+    <script>
+      // Elige el tema antes de dibujar la página, para que no "parpadee" en claro
+      try { var tema = localStorage.getItem("tema"); } catch (e) {}
+      if (tema !== "claro" && tema !== "oscuro") {
+        tema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+      }
+      document.documentElement.dataset.tema = tema;
+    </script>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -18,8 +26,12 @@
     <input type="search" id="buscador" placeholder="Buscar productos...">
 
     <div class="enlaces-barra">
-        <button type="button" class="boton-barra" id="boton-como-comprar">Cómo comprar</button>
-        <button type="button" id="boton-contacto" class="boton-barra">Contacto</button>
+        <button type="button" class="boton-barra" id="boton-como-comprar"><svg class="icono-barra" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-2.9 2.5-2.9 4"></path><path d="M12 17.5v.01"></path></svg> Cómo comprar</button>
+        <button type="button" id="boton-contacto" class="boton-barra"><svg class="icono-barra" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg> Contacto</button>
+        <button type="button" id="boton-tema" class="boton-barra boton-tema">
+            <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+        </button>
         
     </div>
     
@@ -91,6 +103,11 @@
 
     <footer>
     </footer>
+
+    <!-- ===== Botón flotante de WhatsApp (abajo a la derecha) ===== -->
+    <a id="boton-whatsapp" href="https://wa.me/5493856479484" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp" title="Escribinos por WhatsApp">
+        <img src="img/whatsapp.png" alt="">
+    </a>
 
     <!-- ===== Ventana de datos del pedido ===== -->
     <div id="modal-pedido" class="modal">

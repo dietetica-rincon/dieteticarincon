@@ -227,7 +227,7 @@ function volarAlCarrito(articulo) {
     margin: 0;
     object-fit: cover;
     border-radius: 50%;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--sombra) 35%, transparent);
     pointer-events: none;
     z-index: 30;
   `;
@@ -411,27 +411,49 @@ function aplicarFiltros() {
     }).length;
     const titulo = titulosCategoria[clave];
     titulo.textContent = titulo.dataset.nombre + " (" + visibles + ")";
-    titulo.style.display = categoriaActual === "todos" && visibles > 0 ? "" : "none";
+    // mientras se busca no hay títulos: los resultados se ven en una sola lista
+    titulo.style.display = categoriaActual === "todos" && texto === "" && visibles > 0 ? "" : "none";
   });
 
   mensajeVacio.style.display = coincidencias === 0 ? "block" : "none";
+}
+
+// Cambia la categoría elegida y la marca en el menú
+function elegirCategoria(enlaceElegido) {
+  categoriaActual = normalizar(enlaceElegido.dataset.categoria);
+
+  enlacesCategoria.forEach(function (otro) {
+    otro.classList.toggle("activa", otro === enlaceElegido);
+  });
 }
 
 enlacesCategoria.forEach(function (enlace) {
   enlace.addEventListener("click", function (evento) {
     evento.preventDefault();
 
-    categoriaActual = normalizar(enlace.dataset.categoria);
+    buscador.value = ""; // elegir una categoría termina la búsqueda
+    elegirCategoria(enlace);
     aplicarFiltros();
-
-    enlacesCategoria.forEach(function (otro) {
-      otro.classList.remove("activa");
-    });
-    enlace.classList.add("activa");
   });
 });
 
-buscador.addEventListener("input", aplicarFiltros);
+// La búsqueda tiene prioridad: al escribir se vuelve a "Todos"
+const enlaceTodos = document.querySelector('.categorias a[data-categoria="todos"]');
+
+buscador.addEventListener("input", function () {
+  if (normalizar(buscador.value) !== "") {
+    elegirCategoria(enlaceTodos);
+    enlaceTodos.parentElement.scrollLeft = 0; // en celular, para que se vea "Todos"
+  }
+  aplicarFiltros();
+});
+
+// En celular las categorías quedan fijas debajo de la barra superior,
+// así que el CSS necesita saber cuánto mide la barra (cambia según la pantalla)
+const barraSuperior = document.querySelector(".barra-superior");
+new ResizeObserver(function () {
+  document.documentElement.style.setProperty("--alto-barra", barraSuperior.offsetHeight + "px");
+}).observe(barraSuperior);
 
 // ---- Arranque: primero se pide el stock y recién después se dibuja ----
 let productosListos = false;
@@ -852,3 +874,41 @@ const DURACION_DESLIZAMIENTO = 600; // milisegundos que tarda en deslizar de un 
 
   actualizarBarra();
 })();
+
+// 10. Tema claro / oscuro (el tema inicial lo elige el <script> de index.html)
+const raiz = document.documentElement;
+const botonTema = document.getElementById("boton-tema");
+let temporizadorTema;
+
+function temaGuardado() {
+  try { return localStorage.getItem("tema"); } catch (error) { return null; }
+}
+
+function aplicarTema(tema) {
+  raiz.dataset.tema = tema;
+  const texto = tema === "oscuro" ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+  botonTema.setAttribute("aria-label", texto);
+  botonTema.title = texto;
+}
+
+function cambiarConTransicion(tema) {
+  raiz.classList.add("cambiando-tema");
+  aplicarTema(tema);
+  clearTimeout(temporizadorTema);
+  temporizadorTema = setTimeout(function () {
+    raiz.classList.remove("cambiando-tema");
+  }, 450);
+}
+
+aplicarTema(raiz.dataset.tema);
+
+botonTema.addEventListener("click", function () {
+  const nuevo = raiz.dataset.tema === "oscuro" ? "claro" : "oscuro";
+  cambiarConTransicion(nuevo);
+  try { localStorage.setItem("tema", nuevo); } catch (error) {} // recuerda la elección
+});
+
+// Si la persona nunca eligió, se sigue la apariencia del dispositivo
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (evento) {
+  if (!temaGuardado()) cambiarConTransicion(evento.matches ? "oscuro" : "claro");
+});
